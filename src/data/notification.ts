@@ -83,6 +83,7 @@ const NOOP_NOTIFICATIONS: Array<
     'CorporationGoalClosed',
     'CorporationGoalCreated',
     'DailyItemRewardAutoClaimed',
+    'ExpertSystemExpired',
     'FacWarLPPayoutEvent',
     'FreelanceProjectCompleted',
     'FreelanceProjectExpired',
