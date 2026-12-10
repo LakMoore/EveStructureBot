@@ -73,6 +73,7 @@ const NOOP_NOTIFICATIONS: Array<
   [
     'BillPaidCorpAllMsg',
     'CharAppAcceptMsg',
+    'CharAppRejectMsg',
     'CharAppWithdrawMsg',
     'CharLeftCorpMsg',
     'CloneActivationMsg2',
@@ -92,6 +93,7 @@ const NOOP_NOTIFICATIONS: Array<
     'InsuranceExpirationMsg',
     'InsuranceIssuedMsg',
     'InsurancePayoutMsg',
+    'JumpCloneDeletedMsg1',
     'JumpCloneDeletedMsg2',
     'KillReportFinalBlow',
     'KillReportVictim',
