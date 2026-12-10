@@ -298,6 +298,19 @@ export function initNotifications() {
   );
 
   messageTypes.set(
+    'StructureNoReagentsAlert',
+    {
+      message: 'Structure has run out of reagents',
+      colour: Colors.Yellow,
+      role_to_mention: (c) => c.low_fuel_role,
+      handler: handleStructureNotification,
+      structureStateMessage: false,
+      structureFuelMessage: true,
+      miningUpdatesMessage: false,
+    }
+  );
+
+  messageTypes.set(
     'StructureImpendingAbandonmentAssetsAtRisk',
     {
       message: 'Structure Impending Abandonment (Assets At Risk)',
@@ -1161,6 +1174,11 @@ async function handleStructureNotification(details: NotificationDetails) {
 
     let messageDetail = `What: ${await getItemName(typeId)}${structureName}
 Where: ${dotLanLink} (${await getRegionNameFromSystemId(systemId)})`;
+
+    if (details.note.type === 'StructureNoReagentsAlert') {
+      messageDetail +=
+        '\nReagents depleted: Specific types are not provided by EVE.';
+    }
 
     if (values['timestamp'] && values['vulnerableTime']) {
       const jsTimestamp = filetimeToJsTimestamp(values['timestamp']); // 1764937640000 (ms since 1970)
