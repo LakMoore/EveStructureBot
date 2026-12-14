@@ -654,7 +654,20 @@ export function initNotifications() {
       message: 'War Retracted by CONCORD',
       colour: Colors.Orange,
       role_to_mention: () => undefined,
-      handler: handleWarRetractedByConcordNotification,
+      handler: handleWarEndNotification,
+      structureStateMessage: true,
+      structureFuelMessage: false,
+      miningUpdatesMessage: false,
+    }
+  );
+
+  messageTypes.set(
+    'WarInvalid',
+    {
+      message: 'War No Longer Valid',
+      colour: Colors.Orange,
+      role_to_mention: () => undefined,
+      handler: handleWarEndNotification,
       structureStateMessage: true,
       structureFuelMessage: false,
       miningUpdatesMessage: false,
@@ -2074,7 +2087,7 @@ async function handleWarHQRemovedFromSpaceNotification(
   }
 }
 
-async function handleWarRetractedByConcordNotification(
+async function handleWarEndNotification(
   details: NotificationDetails
 ) {
   try {
@@ -2088,8 +2101,28 @@ async function handleWarRetractedByConcordNotification(
       getWarEntityName(againstId),
     ]);
 
+    const isInvalid = details.note.type === 'WarInvalid';
     let endDateNote = '';
-    if (values['endDate']) {
+    if (isInvalid) {
+      let endTime = 'not provided';
+      if (values['endDate']) {
+        try {
+          const date = new Date(filetimeToJsTimestamp(values['endDate']));
+          if (Number.isNaN(date.getTime())) {
+            throw new RangeError('End date is outside the valid date range');
+          }
+          endTime = getRelativeDiscordTime(date);
+        }
+        catch (error) {
+          LOGGER.warning(
+            `Invalid war end date for ${details.note.type}: ${String(error)}`
+          );
+          endTime = 'unavailable';
+        }
+      }
+      endDateNote = `\nScheduled war end: ${endTime}`;
+    }
+    else if (values['endDate']) {
       try {
         const jsTs = filetimeToJsTimestamp(values['endDate']);
         endDateNote = `\nWar ended: ${getRelativeDiscordTime(new Date(jsTs))}`;
@@ -2099,9 +2132,11 @@ async function handleWarRetractedByConcordNotification(
       }
     }
 
-    const notificationMessage = `CONCORD has retracted the war between ${declaredBy} and ${against}.${endDateNote}`;
+    const notificationMessage = isInvalid
+      ? `The war declared by ${declaredBy} against ${against} is no longer valid.${endDateNote}`
+      : `CONCORD has retracted the war between ${declaredBy} and ${against}.${endDateNote}`;
 
-    const thumbnail = declaredById
+    const thumbnail = !isInvalid && declaredById
       ? `https://images.evetech.net/alliances/${declaredById}/logo?size=64`
       : undefined;
 
