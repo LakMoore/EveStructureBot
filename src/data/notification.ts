@@ -311,6 +311,19 @@ export function initNotifications() {
   );
 
   messageTypes.set(
+    'StructureLowReagentsAlert',
+    {
+      message: 'Structure running low on reagents',
+      colour: Colors.Yellow,
+      role_to_mention: (c) => c.low_fuel_role,
+      handler: handleStructureNotification,
+      structureStateMessage: false,
+      structureFuelMessage: true,
+      miningUpdatesMessage: false,
+    }
+  );
+
+  messageTypes.set(
     'StructureImpendingAbandonmentAssetsAtRisk',
     {
       message: 'Structure Impending Abandonment (Assets At Risk)',
@@ -1178,6 +1191,10 @@ Where: ${dotLanLink} (${await getRegionNameFromSystemId(systemId)})`;
     if (details.note.type === 'StructureNoReagentsAlert') {
       messageDetail +=
         '\nReagents depleted: Specific types are not provided by EVE.';
+    }
+    else if (details.note.type === 'StructureLowReagentsAlert') {
+      messageDetail
+        += '\nReagents are running low; EVE does not provide specific types or remaining quantities.';
     }
 
     if (values['timestamp'] && values['vulnerableTime']) {
